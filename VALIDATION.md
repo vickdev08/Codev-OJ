@@ -21,3 +21,15 @@ verified because a deployed project and credentials were not provided. Run the
 post-deployment checks in README.md. The supervisor was tested locally without
 the remote VM's root-to-nobody user transition; the snapshot build includes a
 real VM smoke test that checks this before saving a reusable snapshot.
+
+## v2 targeted update — 2026-12-20
+
+| Check | Result |
+|---|---|
+| `npm run lint` | PASS |
+| `npm run typecheck` | PASS |
+| `npm test` | PASS: 8 tests, including both starter PDFs, two-column samples and first-solve ordering |
+| `npm run build` | PASS: production Next.js build and generated PDF.js worker assets |
+| Local Chromium using mocked API responses | PASS: dark-green 1st cell, native text rendering, original PDF actions, PDF extraction draft, manual statement preservation, retrieval-error fallback, mobile display; no page errors |
+
+PDF.js 5.6.205 is pinned; the worker and standard assets come from the same installed version. The original judge, auth, database schema, asset/upload routes, and Sandbox SDK files were retained unchanged compared with the supplied GitHub archive. The browser checks used the real PDF bytes and mocked application API responses, not the live Vercel production project. Actual deployed v2 uploads and extraction still require a smoke test after deploying.

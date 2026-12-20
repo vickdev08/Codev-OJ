@@ -85,13 +85,22 @@ The CLI runs from the repo root after DB setup. A snapshot override takes priori
 
 See TREE.txt for the complete source tree.
 
+## Updating an existing deployment to v2
+
+This is a UI-only upgrade with PDF text extraction. Keep the existing Vercel project, environment variables, PostgreSQL database, Blob store and judge snapshot. Apply the updated source and lockfile in the repository root; the regular `npm run build` automatically copies the version-matched PDF.js worker and assets into `public/pdfjs/`. No schema migration, seed, new environment variables or snapshot rebuild is required.
+
+- The earliest currently accepted submission for each problem is marked **1st**. With one owner, every solved problem is necessarily first-to-solve. Rejudging and resetting progress recompute the result from current submissions.
+- New statement PDFs are parsed locally in your browser; their original bytes remain in Blob. If a Markdown statement already exists, the extracted text is a separate draft until **Use extracted text** is selected. Review and save the statement.
+- For an existing PDF with no saved Markdown, the workspace extracts the text on demand. To save it permanently, open **Manage → Extract text from PDF → Save problem**. Existing authored Markdown always takes priority.
+- PDF extraction is best-effort for text-based PDFs. Scanned PDFs, diagrams, complex formulas, and unusual multi-column layout may not transfer accurately; manually edit the statement or use **Open PDF** to see the original. No OCR or external AI service is used. Parsing is capped at 200 pages, 40 MiB and 100,000 statement characters.
+
 ## Workflow
 
 - **Overview:** contest countdown, progress, stats, creation, reset and edit.
 - **Problems:** filter/search, statement access, reorder letters, manage and solve.
-- **Workspace:** PDF or Markdown, problem constraints, CodeMirror C/C++/Python editor, local drafts per problem/language, drag-and-drop source upload, custom input, sample runs and scored submissions. Ctrl+' runs samples; Ctrl+Enter submits. Custom runs do not affect the scoreboard.
+- **Workspace:** native Markdown/text statements, original PDF download and open-in-new-tab controls, problem constraints, CodeMirror C/C++/Python editor, local drafts per problem/language, drag-and-drop source upload, custom input, sample runs and scored submissions. Ctrl+' runs samples; Ctrl+Enter submits. Custom runs do not affect the scoreboard.
 - **Manage:** metadata, limits, private PDF and attachment uploads, manual or paired test cases, ZIP unpacking in browser, sample/hidden visibility, group/point weights, C/C++ allowed headers and forbidden functions, attached reference solution verification. Save a new problem before verification. Test ZIP entries are paired by filename (e.g. 01.in and 01.out); the archive is unpacked locally and pairs are uploaded directly to Blob rather than relayed through a Function.
-- **Scoreboard:** single-owner ICPC standings, first accepted submission, configurable penalty per preceding non-infrastructure failed attempt, clickable submission detail cells.
+- **Scoreboard:** single-owner ICPC standings, dark-green first-to-solve cells with a 1st indicator, first accepted submission, configurable penalty per preceding non-infrastructure failed attempt, clickable submission detail cells.
 - **Submissions:** contest selector in the header, problem/language/verdict/origin filters, source and per-case diagnostics, rejudge, load into editor.
 - **Settings:** status, snapshot, warm/stop controls, owner name, public viewing, metadata/history JSON export. Binary Blob data must be backed up separately.
 

@@ -1,4 +1,4 @@
-voj/
+Codev-OJ/
 ├── .github/
 │   └── workflows/
 │       └── verify.yml
@@ -11,7 +11,8 @@ voj/
 │   └── voj_runner.c
 ├── scripts/
 │   ├── build-snapshot.ts
-│   └── generate-pdfs.ts
+│   ├── generate-pdfs.ts
+│   └── prepare-pdf-assets.mjs
 ├── src/
 │   ├── app/
 │   │   ├── [[...view]]/
@@ -50,6 +51,7 @@ voj/
 │   │   ├── contest-form.tsx
 │   │   ├── dashboard.tsx
 │   │   ├── problem-manager.tsx
+│   │   ├── problem-statement.tsx
 │   │   ├── settings.tsx
 │   │   ├── types.ts
 │   │   ├── verdict.tsx
@@ -65,18 +67,19 @@ voj/
 │       ├── compare.ts
 │       ├── judge.ts
 │       ├── model.ts
+│       ├── pdf-layout.ts
+│       ├── pdf-text.ts
 │       ├── restrictions.ts
 │       ├── sandbox.ts
+│       ├── scoreboard.ts
 │       └── stream.ts
 ├── tests/
 │   ├── core.test.ts
-│   └── runner.test.ts
+│   ├── runner.test.ts
+│   └── statement-scoreboard.test.ts
 ├── .env.example
 ├── .gitignore
 ├── .prettierrc.json
-├── README.md
-├── TREE.txt
-├── VALIDATION.md
 ├── drizzle.config.ts
 ├── eslint.config.mjs
 ├── next-env.d.ts
@@ -84,5 +87,8 @@ voj/
 ├── package-lock.json
 ├── package.json
 ├── postcss.config.mjs
+├── README.md
+├── TREE.txt
 ├── tsconfig.json
+├── VALIDATION.md
 └── vercel.json

@@ -12,7 +12,9 @@
     "db:seed": "node --import tsx src/db/seed.ts",
     "snapshot:build": "node --import tsx scripts/build-snapshot.ts",
     "pdf:generate": "node --import tsx scripts/generate-pdfs.ts",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "predev": "node scripts/prepare-pdf-assets.mjs",
+    "prebuild": "node scripts/prepare-pdf-assets.mjs"
   },
   "license": "ISC",
   "dependencies": {
@@ -38,6 +40,7 @@
     "lucide-react": "1.94.0",
     "next": "16.5.3",
     "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.6.205",
     "pg": "8.23.1",
     "postcss": "8.5.35",
     "react": "19.3.1",
