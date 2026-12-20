@@ -10,7 +10,12 @@ export const secureEqual = (a: string, b: string) =>
   timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 function secret() {
   const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters');
+
+  if (!s || s.length < 32) {
+    console.error('[VOJ AUTH] SESSION_SECRET missing or invalid.');
+    throw new Error('SESSION_SECRET must be at least 32 characters');
+  }
+
   return s;
 }
 const sign = (payload: string) =>
