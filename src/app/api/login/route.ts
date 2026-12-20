@@ -7,6 +7,11 @@ import {
   HttpError,
 } from '@/lib/auth';
 
+function diagnostic(response: Response) {
+  response.headers.set('X-VOJ-Auth-Revision', '2');
+  return response;
+}
+
 export async function POST(req: NextRequest) {
   try {
     sameOrigin(req);
@@ -24,15 +29,20 @@ export async function POST(req: NextRequest) {
 
     const { password } = await req.json();
 
-    if (
-      typeof password !== 'string' ||
-      password.length > 1024 ||
-      !(await login(password))
-    )
-      throw new HttpError(401, 'Incorrect owner password.');
+    if (typeof password !== 'string' || password.length > 1024) {
+      throw new HttpError(400, 'Invalid password submission.');
+    }
 
-    return Response.json({ ok: true });
+    if (!process.env.VOJ_ADMIN_PASSWORD) {
+      throw new HttpError(503, 'Owner authentication is not configured.');
+    }
+
+    if (!(await login(password))) {
+      throw new HttpError(401, 'Incorrect owner password.');
+    }
+
+    return diagnostic(Response.json({ ok: true }));
   } catch (e) {
-    return errorResponse(e);
+    return diagnostic(errorResponse(e));
   }
 }
