@@ -6,3 +6,6 @@ node_modules/
 *.tsbuildinfo
 coverage/
 *.log
+
+# Generated PDF.js browser assets
+/public/pdfjs/

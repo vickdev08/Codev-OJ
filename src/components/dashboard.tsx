@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { firstAcceptedByProblem } from '@/lib/scoreboard';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -20,7 +21,6 @@ import {
 } from 'lucide-react';
 import { Badge, Countdown, Empty, VerdictBadge, ErrorLine, useNow } from './common';
 import {
-  assetUrl,
   api,
   formatTime,
   languageNames,
@@ -335,20 +335,9 @@ export function ProblemsList({
                 {state}
               </Badge>
               <div className="problem-actions">
-                {p.pdfPath ? (
-                  <a
-                    className="secondary"
-                    href={assetUrl(p.pdfPath)}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <FileText size={16} /> Problem statement
-                  </a>
-                ) : (
-                  <button className="secondary" onClick={() => onOpen(p)}>
-                    <FileText size={16} /> Problem statement
-                  </button>
-                )}
+                <button className="secondary" onClick={() => onOpen(p)}>
+                  <FileText size={16} /> Problem statement
+                </button>
                 <button className="primary" onClick={() => onOpen(p)}>
                   Solve <ChevronRight size={15} />
                 </button>
@@ -405,10 +394,15 @@ export function Scoreboard({
   contest: ContestView;
   onSubmission: (id: string) => void;
 }) {
+  const firstSolves = firstAcceptedByProblem(data.submissions);
   const cells = data.problems.map((p) => {
     const ss = data.submissions
       .filter((s) => s.problemId === p.id)
-      .sort((a, b) => +new Date(a.createdAt) - +new Date(b.createdAt));
+      .sort(
+        (a, b) =>
+          +new Date(a.createdAt) - +new Date(b.createdAt) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
     const first = ss.findIndex((s) => s.verdict === 'AC');
     const failures = (first >= 0 ? ss.slice(0, first) : ss).filter(
       (s) => !['IE', 'QUEUED', 'JUDGING'].includes(s.verdict),
@@ -425,6 +419,7 @@ export function Scoreboard({
       p,
       ss,
       first,
+      firstSolve: first >= 0 && ss[first].id === firstSolves.get(p.id)?.id,
       count,
       minutes,
       penalty: first >= 0 ? minutes + failures * contest.penalty : 0,
@@ -496,16 +491,27 @@ export function Scoreboard({
                 </td>
                 <td className="mono">{solved}</td>
                 <td className="mono">{penalty}</td>
-                {cells.map(({ p, ss, first, count, minutes }) => (
+                {cells.map(({ p, ss, first, firstSolve, count, minutes }) => (
                   <td key={p.id}>
                     <button
                       disabled={!data.admin || !ss.length}
-                      className={'score-cell ' + (first >= 0 ? 'cell-ac' : count ? 'cell-wa' : '')}
+                      className={
+                        'score-cell ' +
+                        (firstSolve
+                          ? 'cell-first'
+                          : first >= 0
+                            ? 'cell-ac'
+                            : count
+                              ? 'cell-wa'
+                              : '')
+                      }
+                      title={firstSolve ? 'First to solve · ' + count + ' attempt(s)' : undefined}
                       onClick={() => onSubmission((first >= 0 ? ss[first] : ss.at(-1))!.id)}
                     >
                       {first >= 0 ? (
                         <>
-                          <strong>+{count > 1 ? count - 1 : ''}</strong>
+                          <strong>{firstSolve ? '1st' : '+' + (count > 1 ? count - 1 : '')}</strong>
+                          {firstSolve && <small>{'+' + (count > 1 ? count - 1 : '')}</small>}
                           <small>{minutes} min</small>
                         </>
                       ) : count ? (
@@ -524,6 +530,7 @@ export function Scoreboard({
           </table>
         </div>
         <div className="score-legend">
+          <span className="pill first-solve-legend">First to solve</span>
           <Badge tone="success">Accepted</Badge>
           <Badge tone="danger">Attempted</Badge>
           <Badge>Unattempted</Badge>

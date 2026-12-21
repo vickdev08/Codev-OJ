@@ -2,6 +2,8 @@
 import { useState, useRef } from 'react';
 import { upload } from '@vercel/blob/client';
 import { unzipSync } from 'fflate';
+import ReactMarkdown from 'react-markdown';
+import { extractPdfStatement, readPdfStatement } from '@/lib/pdf-text';
 import {
   ArrowLeft,
   Upload,
@@ -114,6 +116,7 @@ export function ProblemManager({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(''),
     [summary, setSummary] = useState<JudgeSummary | null>(null),
+    [extractedDraft, setExtractedDraft] = useState<string | null>(null),
     [judgeState, setJudgeState] = useState('');
   const bulkRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof typeof p>(k: K, v: (typeof p)[K]) =>
@@ -129,6 +132,26 @@ export function ProblemManager({
       setError((e as Error).message);
     } finally {
       setBusy(false);
+    }
+  };
+  const applyExtraction = async (getText: () => Promise<string>, uploaded: boolean) => {
+    setExtractedDraft(null);
+    try {
+      setMessage('Extracting text from PDF…');
+      const text = await getText();
+      if (p.statement.trim()) {
+        setExtractedDraft(text);
+        setMessage('PDF text extracted. Review the draft before replacing the current statement.');
+      } else {
+        set('statement', text);
+        setMessage('PDF text extracted. Review or edit the Markdown statement before saving.');
+      }
+    } catch (e) {
+      setMessage(
+        (uploaded ? 'Statement PDF uploaded. ' : '') +
+          (e instanceof Error ? e.message : 'Text extraction failed.') +
+          ' You can enter the Markdown statement manually.',
+      );
     }
   };
   const bulk = async (files: FileList | File[]) =>
@@ -353,14 +376,54 @@ export function ProblemManager({
               </select>
             </FormField>
           )}
-          <FormField label="Markdown statement">
+          <FormField
+            label="Markdown statement"
+            hint="Rendered as text in the problem workspace. Review extracted formatting before saving."
+          >
             <textarea
               rows={8}
               value={p.statement}
+              disabled={busy}
               onChange={(e) => set('statement', e.target.value)}
               placeholder="## Problem statement"
             />
           </FormField>
+          {p.statement.trim() && (
+            <details>
+              <summary className="muted">Preview rendered statement</summary>
+              <article className="markdown statement-preview">
+                <ReactMarkdown>{p.statement}</ReactMarkdown>
+              </article>
+            </details>
+          )}
+          {extractedDraft !== null && (
+            <div className="pdf-extract-draft">
+              <strong>Extracted text draft</strong>
+              <textarea
+                className="mono"
+                rows={10}
+                value={extractedDraft}
+                disabled={busy}
+                onChange={(e) => setExtractedDraft(e.target.value)}
+              />
+              <div className="actions">
+                <button
+                  className="secondary"
+                  disabled={busy || !extractedDraft.trim()}
+                  onClick={() => {
+                    set('statement', extractedDraft);
+                    setExtractedDraft(null);
+                    setMessage('Statement replaced in the editor. Save problem to persist it.');
+                  }}
+                >
+                  Use extracted text
+                </button>
+                <button className="ghost" disabled={busy} onClick={() => setExtractedDraft(null)}>
+                  Discard draft
+                </button>
+              </div>
+            </div>
+          )}
           <FormField label="Statement PDF">
             <input
               type="file"
@@ -371,7 +434,10 @@ export function ProblemManager({
                 if (f)
                   void perform(async () => {
                     set('pdfPath', await direct(f, f.name, 'statements'));
-                    setMessage('Statement PDF uploaded.');
+                    await applyExtraction(
+                      async () => extractPdfStatement(await f.arrayBuffer()),
+                      true,
+                    );
                   });
               }}
             />
@@ -381,7 +447,25 @@ export function ProblemManager({
               <a href={assetUrl(p.pdfPath)} target="_blank" rel="noreferrer" className="secondary">
                 <FileText size={15} /> View current PDF
               </a>
-              <button className="ghost" onClick={() => set('pdfPath', null)}>
+              <button
+                className="secondary"
+                disabled={busy}
+                onClick={() =>
+                  void perform(() =>
+                    applyExtraction(() => readPdfStatement(assetUrl(p.pdfPath!)), false),
+                  )
+                }
+              >
+                Extract text from PDF
+              </button>
+              <button
+                className="ghost"
+                disabled={busy}
+                onClick={() => {
+                  set('pdfPath', null);
+                  setExtractedDraft(null);
+                }}
+              >
                 Remove
               </button>
             </div>

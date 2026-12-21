@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
-import ReactMarkdown from 'react-markdown';
+import { ProblemStatement } from './problem-statement';
 import { cpp } from '@codemirror/lang-cpp';
 import { python } from '@codemirror/lang-python';
 import {
@@ -73,8 +73,7 @@ export function Workspace({
     [error, setError] = useState(''),
     [results, setResults] = useState<TestResult[]>([]),
     [summary, setSummary] = useState<JudgeSummary | null>(null),
-    [diagnostics, setDiagnostics] = useState(''),
-    [showMarkdown, setShowMarkdown] = useState(false);
+    [diagnostics, setDiagnostics] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     try {
@@ -182,13 +181,11 @@ export function Workspace({
             </div>
             {pdf && (
               <div className="actions">
-                <button className="ghost small" onClick={() => setShowMarkdown(!showMarkdown)}>
-                  {showMarkdown ? 'PDF' : 'Markdown'}
-                </button>
                 <a
                   className="icon-btn"
                   href={assetUrl(problem.pdfPath!, true)}
                   aria-label="Download PDF"
+                  title="Download PDF"
                 >
                   <Download size={17} />
                 </a>
@@ -197,7 +194,8 @@ export function Workspace({
                   href={pdf}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="Open PDF"
+                  aria-label="Open PDF in a new tab"
+                  title="Open PDF in a new tab"
                 >
                   <ExternalLink size={17} />
                 </a>
@@ -232,15 +230,7 @@ export function Workspace({
               <span className="mono">{problem.forbidden.join(', ')}</span>
             </div>
           )}
-          {pdf && !showMarkdown ? (
-            <iframe className="pdf" src={pdf + '#toolbar=0'} title={problem.title + ' PDF'} />
-          ) : (
-            <article className="markdown">
-              <ReactMarkdown>
-                {problem.statement || 'No Markdown statement has been added.'}
-              </ReactMarkdown>
-            </article>
-          )}
+          <ProblemStatement statement={problem.statement} pdf={pdf} admin={admin} />
           {problem.attachments.length > 0 && (
             <div className="attachment-row">
               {problem.attachments.map((a) => (

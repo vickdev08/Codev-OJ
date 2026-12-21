@@ -1698,3 +1698,44 @@ footer {
     font-size: 19px;
   }
 }
+
+/* VOJ v2: first solves are distinct from ordinary accepted cells. */
+.score-cell.cell-first {
+  background: #166534;
+  border-color: #166534;
+  color: #fff;
+}
+.score-cell.cell-first small {
+  color: #fff;
+}
+.pill.first-solve-legend {
+  background: #166534;
+  color: #fff;
+  border-color: #166534;
+}
+.score-cell.cell-first {
+  min-height: 62px;
+}
+.score-legend {
+  flex-wrap: wrap;
+}
+.statement-pane .markdown {
+  max-width: 100%;
+}
+.statement-pane .markdown pre {
+  white-space: pre;
+  overflow-x: auto;
+}
+.markdown.statement-preview {
+  padding: 12px;
+  min-height: 0;
+  max-height: 400px;
+  overflow: auto;
+}
+.pdf-extract-draft {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
